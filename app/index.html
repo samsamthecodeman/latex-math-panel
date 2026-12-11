@@ -8,23 +8,49 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><div><p class="eyebrow">YOUR MATH, ONE CLICK AWAY</p><h1>LaTeX Math Panel</h1></div><span class="badge">π</span></header>
-  <main>
-    <label class="search-label" for="search">Find a symbol or function</label>
-    <input id="search" type="search" placeholder="Search theta, fraction, sin…" autocomplete="off" spellcheck="false" autofocus>
+  <header><div><p class="eyebrow">YOUR MATH, ONE CLICK AWAY</p><h1>LaTeX Math Panel</h1></div><button id="open-settings" class="settings-button" aria-controls="settings-view" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Settings</span><span id="settings-attention" hidden aria-label="Shortcut needs attention">!</span></button></header>
+  <main id="picker-view">
+    <div class="display-screen">
+      <div class="display-top"><label class="search-label" for="search">Find a symbol or function</label><span class="display-mode">LATEX / MATH</span></div>
+      <input id="search" type="search" placeholder="Search theta, fraction, sin…" autocomplete="off" spellcheck="false" autofocus>
+      <p id="selection-preview" hidden></p>
+      <p id="status" role="status" aria-live="polite">Loading your symbols…</p>
+    </div>
     <div id="symbols" class="symbols" aria-label="LaTeX symbols"></div>
     <p id="empty" hidden>No matches. Try a name or LaTeX command.</p>
   </main>
-  <footer>
-    <label class="paste"><input id="auto-paste" type="checkbox" checked> Paste into previous app automatically</label>
-    <label class="paste selection-toggle"><input id="apply-selection" type="checkbox"> Apply to highlighted text</label>
-    <p id="selection-preview" hidden></p>
-    <p id="status" role="status" aria-live="polite">Loading your symbols…</p>
-    <div class="updates-row"><label class="paste"><input id="check-updates" type="checkbox"> Check online for updates</label><button id="update-access" class="text-button">GitHub access…</button></div>
-    <p id="update-status" role="status" aria-live="polite">Online update checks are off.</p>
-    <div id="update-actions" hidden><button id="check-now" class="text-button">Check now</button><button id="open-release" class="text-button">Open releases</button></div>
-    <div class="hint"><span><span id="shortcut"></span> <button id="change-shortcut" class="text-button">Change shortcut…</button></span><span>Esc to hide</span></div>
-  </footer>
+  <section id="settings-view" class="settings-view" aria-labelledby="settings-title" hidden>
+    <div class="settings-heading"><button id="back-to-symbols" class="text-button">← Symbols</button><h2 id="settings-title">Settings</h2><span id="app-version"></span></div>
+    <div class="settings-content">
+      <details class="settings-group" open>
+        <summary>Themes</summary>
+        <p class="section-description">Choose a look. Your choice is saved automatically.</p>
+        <fieldset class="theme-choices"><legend class="sr-only">App theme</legend>
+          <label class="theme-card"><input type="radio" name="theme" value="modern"><span class="theme-swatch modern-swatch" aria-hidden="true"><span class="mini-display">π + θ</span><span class="mini-keys"><i></i><i></i><i></i><i></i><i></i><i></i></span></span><span class="theme-title">Modern</span><span class="theme-description">Clean cards · follows your system</span></label>
+          <label class="theme-card"><input type="radio" name="theme" value="ti84"><span class="theme-swatch calculator-swatch" aria-hidden="true"><span class="mini-display">MATH &gt; π</span><span class="mini-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span><span class="theme-title">TI-84 inspired</span><span class="theme-description">LCD display · compact calculator keys</span></label>
+        </fieldset>
+        <p id="theme-status" class="setting-note" role="status">Themes change the appearance of the panel.</p>
+      </details>
+      <details class="settings-group" open>
+        <summary>Typing &amp; selection</summary>
+        <label class="setting-option"><input id="auto-paste" type="checkbox" checked><span><strong>Paste into previous app automatically</strong><small>Turn off to copy the command for manual pasting.</small></span></label>
+        <label class="setting-option"><input id="apply-selection" type="checkbox"><span><strong>Apply to highlighted text</strong><small>Highlight an expression, then reopen the panel to capture it.</small></span></label>
+      </details>
+      <details class="settings-group" open>
+        <summary>Keyboard shortcut</summary>
+        <p id="shortcut-health" class="setting-note" role="status"></p>
+        <div class="setting-actions"><kbd id="shortcut"></kbd><button id="change-shortcut" class="secondary-button">Change shortcut…</button></div>
+        <p class="setting-note">Use the same combination in your Actions Ring bubble.</p>
+      </details>
+      <details class="settings-group" open>
+        <summary>Software updates</summary>
+        <label class="setting-option"><input id="check-updates" type="checkbox"><span><strong>Check online for updates</strong><small>Check GitHub on startup and every 12 hours.</small></span></label>
+        <p id="update-status" role="status" aria-live="polite">Online update checks are off.</p>
+        <div class="setting-actions"><button id="update-access" class="text-button">GitHub access…</button><span id="update-actions" hidden><button id="check-now" class="text-button">Check now</button><button id="open-release" class="text-button">Open releases</button></span></div>
+      </details>
+    </div>
+  </section>
+  <footer><div class="hint"><span id="mode-hint">Choose a symbol to paste</span><span id="escape-hint">Esc to hide</span></div></footer>
   <dialog id="shortcut-dialog">
     <h2>Open-panel shortcut</h2>
     <p>Click Record, then press your new key combination. Include Ctrl, Alt/Option, or Command with a letter, number, function key, or Space.</p>

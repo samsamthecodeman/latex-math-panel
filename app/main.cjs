@@ -12,7 +12,7 @@ const defaultHotkey = isMac ? 'Command+Alt+M' : 'Control+Alt+M';
 let hotkey = defaultHotkey;
 let win, tray, helper, symbolFile, settingsFile, symbols = [], target = null;
 let quitting = false, opening = false, busy = false, tracking = false, pollTimer;
-let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '', hotkey:defaultHotkey, applySelection:false };
+let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '', hotkey:defaultHotkey, applySelection:false, theme:'modern' };
 let selectedText = '';
 let shortcutReady = false;
 let updateState = { status:'off', message:'Online update checks are off.' }, updateTimer, updateAbort, updateSequence = 0;
@@ -109,6 +109,7 @@ async function start() {
   fs.mkdirSync(app.getPath('userData'), { recursive: true });
   if (!fs.existsSync(symbolFile)) fs.copyFileSync(path.join(app.getAppPath(), 'symbols.tsv'), symbolFile);
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')) }; } catch { /* First run. */ }
+  if (!['modern','ti84'].includes(settings.theme)) settings.theme = 'modern';
   try { hotkey = normalizeShortcut(settings.hotkey); } catch { hotkey = defaultHotkey; }
   let dataWarning = '';
   try { symbols = loadSymbols(symbolFile); }
@@ -129,7 +130,8 @@ async function start() {
     { label: app.name, submenu: [{ role: 'about' }, { role: 'hide' }, { role: 'quit' }] },
     { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] }
   ]) : null);
-  ipcMain.handle('get-state', event => { guard(event); return { symbols, autoPaste: settings.autoPaste, shortcutReady, hotkey:shortcutLabel(hotkey), accelerator:hotkey, defaultAccelerator:defaultHotkey, isMac, checkUpdates:settings.checkUpdates, hasUpdateToken:Boolean(settings.githubTokenEncrypted), updateState, applySelection:settings.applySelection, selection:selectedText }; });
+  ipcMain.handle('get-state', event => { guard(event); return { version:app.getVersion(), theme:settings.theme, symbols, autoPaste: settings.autoPaste, shortcutReady, hotkey:shortcutLabel(hotkey), accelerator:hotkey, defaultAccelerator:defaultHotkey, isMac, checkUpdates:settings.checkUpdates, hasUpdateToken:Boolean(settings.githubTokenEncrypted), updateState, applySelection:settings.applySelection, selection:selectedText }; });
+  ipcMain.handle('set-theme', (event, theme) => { guard(event); if (!['modern','ti84'].includes(theme)) throw new Error('Choose an available theme.'); settings.theme = theme; saveSettings(); return theme; });
   ipcMain.handle('set-selection-mode', (event, value) => { guard(event); settings.applySelection = value === true; selectedText = ''; saveSettings(); });
   ipcMain.handle('set-shortcut', (event, value) => {
     guard(event);
@@ -179,7 +181,7 @@ async function start() {
   makeTray();
   await win.loadFile(path.join(__dirname, 'index.html'));
   pollTimer = setInterval(() => { if (!win.isVisible() && !opening) captureTarget(); }, 300);
-  if (!process.argv.includes('--hidden')) await showPanel(dataWarning || (!shortcutReady ? 'Shortcut already in use. Quit the old panel or the other app, then restart this panel.' : ''));
+  if (!process.argv.includes('--hidden')) await showPanel(dataWarning);
   if (settings.checkUpdates) checkUpdates();
   updateTimer = setInterval(() => { if (settings.checkUpdates) checkUpdates(); }, 12 * 60 * 60 * 1000);
 }

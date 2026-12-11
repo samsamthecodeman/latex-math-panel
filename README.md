@@ -27,6 +27,12 @@ To change the key combination, click **Change shortcut… → Record**, press th
 
 ## Customize
 
+### Settings and themes
+
+Open the **Settings** folder button at the top right. It contains **Themes**, typing and selection preferences, your keyboard shortcut, and software updates. Press Escape or choose **← Symbols** to return to the picker.
+
+Choose **Modern** for the original appearance that follows the system light/dark setting, or **TI-84 inspired** for a green LCD-style display, a five-column keypad, colored function legends, and a locally bundled pixel-style font. Theme changes are saved automatically and work offline. The calculator-inspired theme is an original design, not a calculator emulator or an official Texas Instruments product. Its VT323 font is distributed under the SIL Open Font License; the license is included in `app/fonts/OFL.txt`.
+
 ### Apply functions to highlighted text
 
 Enable **Apply to highlighted text**, highlight an expression in your editor, then open the panel using its shortcut or Actions Ring. The panel copies the selection and shows a preview. Choosing a function replaces the original highlight when automatic paste is enabled:
