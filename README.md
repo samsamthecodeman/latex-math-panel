@@ -91,3 +91,5 @@ npm run dist:mac
 The GitHub Actions workflow builds both installers on their native platforms. Push a version tag such as `v1.0.0` to attach them to a GitHub release. A manual workflow run builds downloadable artifacts without creating a release. macOS builds are compiled on a Mac runner; they require a real Mac for end-to-end permission, focus, and paste testing.
 
 `MathPanel.cs`, `build.ps1`, and `README.txt` preserve the original Windows-only prototype. The installers use the cross-platform app in `app/` with platform helpers in `native/`.
+
+For existing local shortcuts pointing at the original root-level Windows EXE, `native/WindowsLegacyLauncher.cs` provides a compatibility launcher that opens `dist/win-unpacked/LaTeX Math Panel.exe`. It registers no keyboard shortcuts. Close any running prototype before switching to the current panel, so the current app can claim its configured shortcut.
