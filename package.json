@@ -1,6 +1,6 @@
 {
   "name": "latex-math-panel",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A small searchable LaTeX symbol picker for Logitech Actions Ring.",
   "private": true,
   "main": "app/main.cjs",

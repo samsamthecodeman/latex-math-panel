@@ -23,6 +23,8 @@ Installers currently have **no trusted publisher certificate**, and the Mac app 
 
 Escape or the window's close button hides the panel. Its tray/menu bar icon opens it again or quits the app. The app must be running for the shortcut to work. **Start at login** is optional and off by default. The old Windows-only panel uses the same shortcut: quit that old app from its tray menu before using this version.
 
+To change the key combination, click **Change shortcut… → Record**, press the combination, then click **Save shortcut**. **Use default** restores the default combination when saved. A shortcut already used by another app is rejected while your existing shortcut stays active. Your choice is saved between launches. Update the Keyboard Shortcut action in Logi Options+ to match the new combination.
+
 ## Customize
 
 Use **Edit symbols** from the tray/menu bar icon, save the file, then choose **Reload symbols**. Each line has three tab-separated columns: `Name`, `Preview`, `LaTeX`. Use literal backslashes, for example `Pi<TAB>π<TAB>\pi` (replace `<TAB>` with a tab). The preview is a label, not rendered LaTeX.

@@ -4,12 +4,14 @@ const path = require('node:path');
 const { loadSymbols } = require('./symbols.cjs');
 const { NativeBridge } = require('./native.cjs');
 const { checkForUpdates, releasePage } = require('./updates.cjs');
+const { normalizeShortcut, shortcutLabel } = require('./shortcuts.cjs');
 
 const isMac = process.platform === 'darwin';
-const hotkey = isMac ? 'Command+Alt+M' : 'Control+Alt+M';
+const defaultHotkey = isMac ? 'Command+Alt+M' : 'Control+Alt+M';
+let hotkey = defaultHotkey;
 let win, tray, helper, symbolFile, settingsFile, symbols = [], target = null;
 let quitting = false, opening = false, busy = false, tracking = false, pollTimer;
-let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '' };
+let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '', hotkey:defaultHotkey };
 let shortcutReady = false;
 let updateState = { status:'off', message:'Online update checks are off.' }, updateTimer, updateAbort, updateSequence = 0;
 const single = app.requestSingleInstanceLock();
@@ -100,6 +102,7 @@ async function start() {
   fs.mkdirSync(app.getPath('userData'), { recursive: true });
   if (!fs.existsSync(symbolFile)) fs.copyFileSync(path.join(app.getAppPath(), 'symbols.tsv'), symbolFile);
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')) }; } catch { /* First run. */ }
+  try { hotkey = normalizeShortcut(settings.hotkey); } catch { hotkey = defaultHotkey; }
   let dataWarning = '';
   try { symbols = loadSymbols(symbolFile); }
   catch (e) { symbols = loadSymbols(path.join(app.getAppPath(), 'symbols.tsv')); dataWarning = `Your symbols file needs fixing: ${e.message} Showing defaults.`; }
@@ -119,7 +122,18 @@ async function start() {
     { label: app.name, submenu: [{ role: 'about' }, { role: 'hide' }, { role: 'quit' }] },
     { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] }
   ]) : null);
-  ipcMain.handle('get-state', event => { guard(event); return { symbols, autoPaste: settings.autoPaste, shortcutReady, hotkey: isMac ? '⌘ Option M' : 'Ctrl + Alt + M', isMac, checkUpdates:settings.checkUpdates, hasUpdateToken:Boolean(settings.githubTokenEncrypted), updateState }; });
+  ipcMain.handle('get-state', event => { guard(event); return { symbols, autoPaste: settings.autoPaste, shortcutReady, hotkey:shortcutLabel(hotkey), accelerator:hotkey, defaultAccelerator:defaultHotkey, isMac, checkUpdates:settings.checkUpdates, hasUpdateToken:Boolean(settings.githubTokenEncrypted), updateState }; });
+  ipcMain.handle('set-shortcut', (event, value) => {
+    guard(event);
+    const candidate = normalizeShortcut(value);
+    if (candidate === hotkey && shortcutReady) return { accelerator:hotkey, label:shortcutLabel(hotkey) };
+    let registered = false;
+    try { registered = globalShortcut.register(candidate, () => showPanel()); } catch { /* Unsupported OS combination. */ }
+    if (!registered) throw new Error('That shortcut is unavailable or already in use. Your previous shortcut is unchanged.');
+    if (shortcutReady) globalShortcut.unregister(hotkey);
+    hotkey = candidate; shortcutReady = true; settings.hotkey = hotkey; saveSettings();
+    return { accelerator:hotkey, label:shortcutLabel(hotkey) };
+  });
   ipcMain.handle('set-paste', (event, value) => { guard(event); settings.autoPaste = value === true; saveSettings(); });
   ipcMain.handle('set-update-checks', async (event, value) => { guard(event); settings.checkUpdates = value === true; saveSettings(); await checkUpdates(); return { hasToken:Boolean(readToken()), state:updateState }; });
   ipcMain.handle('check-updates', async event => { guard(event); return checkUpdates(); });

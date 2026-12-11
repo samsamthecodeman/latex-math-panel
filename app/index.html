@@ -21,8 +21,15 @@
     <div class="updates-row"><label class="paste"><input id="check-updates" type="checkbox"> Check online for updates</label><button id="update-access" class="text-button">GitHub access…</button></div>
     <p id="update-status" role="status" aria-live="polite">Online update checks are off.</p>
     <div id="update-actions" hidden><button id="check-now" class="text-button">Check now</button><button id="open-release" class="text-button">Open releases</button></div>
-    <div class="hint"><span id="shortcut"></span><span>Esc to hide · Tray menu to customize</span></div>
+    <div class="hint"><span><span id="shortcut"></span> <button id="change-shortcut" class="text-button">Change shortcut…</button></span><span>Esc to hide</span></div>
   </footer>
+  <dialog id="shortcut-dialog">
+    <h2>Open-panel shortcut</h2>
+    <p>Click Record, then press your new key combination. Include Ctrl, Alt/Option, or Command with a letter, number, function key, or Space.</p>
+    <label for="shortcut-input">New shortcut</label><input id="shortcut-input" type="text" readonly placeholder="Click Record to begin">
+    <p id="shortcut-status" role="status">Use the same combination in your Actions Ring bubble.</p>
+    <div class="dialog-actions"><button id="record-shortcut">Record</button><button id="reset-shortcut">Use default</button><button id="cancel-shortcut">Cancel</button><button id="save-shortcut">Save shortcut</button></div>
+  </dialog>
   <dialog id="access-dialog">
     <h2>Private repository access</h2>
     <p>Update checks need a GitHub token with read access to <strong>samsamthecodeman/latex-math-panel</strong>.</p>

@@ -7,6 +7,40 @@ let symbols = [], busy = false;
 const updates = document.querySelector('#check-updates');
 const accessDialog = document.querySelector('#access-dialog');
 const tokenInput = document.querySelector('#github-token');
+const shortcutDialog = document.querySelector('#shortcut-dialog');
+const shortcutInput = document.querySelector('#shortcut-input');
+const shortcutStatus = document.querySelector('#shortcut-status');
+let currentShortcut = '', defaultShortcut = '', candidateShortcut = '', isMac = false, recording = false;
+function describeShortcut(value) { return value.split('+').map(part => ({ Control:'Ctrl', Command:'⌘', Alt:isMac ? 'Option' : 'Alt' }[part] || part)).join(' + '); }
+document.querySelector('#change-shortcut').addEventListener('click', () => {
+  recording = false; candidateShortcut = currentShortcut; shortcutInput.value = describeShortcut(currentShortcut);
+  shortcutStatus.textContent = 'Use the same combination in your Actions Ring bubble.'; shortcutDialog.showModal();
+});
+document.querySelector('#record-shortcut').addEventListener('click', () => { recording = true; shortcutInput.value = 'Press your combination…'; shortcutInput.focus(); });
+shortcutInput.addEventListener('keydown', event => {
+  if (!recording || event.key === 'Escape' || event.key === 'Tab') return;
+  event.preventDefault(); event.stopPropagation();
+  if (['Control','Alt','Shift','Meta'].includes(event.key)) return;
+  const modifiers = [];
+  if (event.ctrlKey) modifiers.push('Control');
+  if (event.metaKey && isMac) modifiers.push('Command');
+  if (event.altKey) modifiers.push('Alt');
+  if (event.shiftKey) modifiers.push('Shift');
+  let key = /^Key[A-Z]$/.test(event.code) ? event.code.slice(3) : /^Digit[0-9]$/.test(event.code) ? event.code.slice(5) : /^(F\d+|Space)$/.test(event.code) ? event.code : '';
+  if (!key || !modifiers.some(modifier => modifier !== 'Shift')) { shortcutStatus.textContent = 'Include Ctrl, Alt/Option, or Command with a letter, number, function key, or Space.'; return; }
+  candidateShortcut = [...modifiers, key].join('+'); shortcutInput.value = describeShortcut(candidateShortcut); recording = false;
+  shortcutStatus.textContent = 'Ready to save. If it is already in use, your current shortcut stays active.';
+});
+document.querySelector('#reset-shortcut').addEventListener('click', () => { candidateShortcut = defaultShortcut; shortcutInput.value = describeShortcut(candidateShortcut); recording = false; });
+document.querySelector('#cancel-shortcut').addEventListener('click', () => shortcutDialog.close());
+document.querySelector('#save-shortcut').addEventListener('click', async () => {
+  if (recording) { shortcutStatus.textContent = 'Press a complete combination first.'; return; }
+  try {
+    const result = await api.setShortcut(candidateShortcut); currentShortcut = result.accelerator;
+    document.querySelector('#shortcut').textContent = result.label; shortcutDialog.close();
+    message(`Shortcut saved: ${result.label}. Update your Actions Ring bubble to match.`);
+  } catch (error) { shortcutStatus.textContent = error.message; }
+});
 function displayUpdates(state) {
   document.querySelector('#update-status').textContent = state.message;
   document.querySelector('#update-actions').hidden = !updates.checked;
@@ -57,13 +91,14 @@ function render() {
 search.addEventListener('input', render);
 paste.addEventListener('change', async () => { try { await api.setPaste(paste.checked); } catch (error) { message(error.message, true); } });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !accessDialog.open) api.hide();
+  if (event.key === 'Escape' && !accessDialog.open && !shortcutDialog.open) api.hide();
   if (event.key === 'Enter' && document.activeElement === search) grid.querySelector('button')?.click();
 });
 api.onOpen(text => { search.value = ''; render(); search.focus(); message(text || 'Choose a symbol. Empty braces are ready for your expression.'); });
 api.onReload(items => { symbols = items; render(); });
 api.state().then(state => {
   symbols = state.symbols; paste.checked = state.autoPaste;
+  currentShortcut = state.accelerator; defaultShortcut = state.defaultAccelerator; isMac = state.isMac;
   updates.checked = state.checkUpdates; displayUpdates(state.updateState);
   document.querySelector('#shortcut').textContent = state.hotkey;
   render(); search.focus();
