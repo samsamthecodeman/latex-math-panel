@@ -57,6 +57,8 @@ Your custom file and preferences are stored in the standard application-data fol
 
 Automatic paste replaces your clipboard with the chosen command, returns focus to the previous app, checks that focus still belongs there, and sends the system paste shortcut. Disable the checkbox to copy instead. Pasting into an app running as administrator on Windows may require manual paste. Use a text field in your editor; the panel does not determine whether the active application accepts LaTeX.
 
+On Windows, each copy/paste action starts a short-lived helper while the panel is focused, so the helper can perform the foreground handoff. The panel stays visible until the paste finishes. Activation is checked against the actual foreground window, and held shortcut modifiers must be released before the keystroke is sent. If focus changes or activation is denied, no paste keystroke is sent; the command remains on the clipboard.
+
 ## Optional update checks
 
 **Check online for updates** is off by default. When enabled and configured, it checks the latest stable GitHub release on startup, when enabled, when you choose **Check now**, and every 12 hours while running. It reports new versions and opens the release page for manual download; it does not install updates automatically.
@@ -77,6 +79,8 @@ npm start
 ```
 
 Windows native helper builds with the .NET Framework compiler included with Windows PowerShell 5.1. macOS builds require Xcode command line tools (`swiftc`, `lipo`, and `codesign`); the helper and app are built universal for Intel and Apple Silicon. The Mac helper uses Accessibility APIs for automatic paste.
+
+For a Windows desktop integration check, first run `npm run build:native`, then run `scripts/test-focus.ps1` using Windows PowerShell 5.1. Click **Run check** in the temporary FocusSmoke window. It starts its own small test editor, checks the foreground handoff and real paste, restores the clipboard, and closes both test windows. It never targets the user's editor or ChatGPT.
 
 ```sh
 npm run dist:win

@@ -6,11 +6,12 @@ const { NativeBridge } = require('./native.cjs');
 const { checkForUpdates, releasePage } = require('./updates.cjs');
 const { normalizeShortcut, shortcutLabel } = require('./shortcuts.cjs');
 const { applyFunction } = require('./transform.cjs');
+const { runEditorAction } = require('./editor-action.cjs');
 
 const isMac = process.platform === 'darwin';
 const defaultHotkey = isMac ? 'Command+Alt+M' : 'Control+Alt+M';
 let hotkey = defaultHotkey;
-let win, tray, helper, symbolFile, settingsFile, symbols = [], target = null;
+let win, tray, helper, helperPath, symbolFile, settingsFile, symbols = [], target = null;
 let quitting = false, opening = false, busy = false, tracking = false, pollTimer;
 let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '', hotkey:defaultHotkey, applySelection:false, theme:'modern' };
 let selectedText = '';
@@ -54,6 +55,10 @@ async function captureTarget() {
   catch { /* Copy mode remains available. */ }
   finally { tracking = false; }
 }
+function editorAction(action, destination) {
+  return runEditorAction({ platform:process.platform, window:win, helper, action, target:destination,
+    createForegroundHelper:() => new NativeBridge(helperPath, process.pid) });
+}
 
 async function showPanel(message = '') {
   if (!win || opening || busy) return;
@@ -65,7 +70,7 @@ async function showPanel(message = '') {
       await captureTarget();
       selectedText = '';
       if (settings.applySelection && target) {
-        try { selectedText = await helper.request('selection', target); }
+        try { selectedText = await editorAction('selection', target); }
         catch (error) { message = error.message; }
       }
       const point = screen.getCursorScreenPoint();
@@ -114,7 +119,7 @@ async function start() {
   let dataWarning = '';
   try { symbols = loadSymbols(symbolFile); }
   catch (e) { symbols = loadSymbols(path.join(app.getAppPath(), 'symbols.tsv')); dataWarning = `Your symbols file needs fixing: ${e.message} Showing defaults.`; }
-  const helperPath = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), app.isPackaged ? 'native' : 'native-bin', isMac ? 'paste-helper' : 'paste-helper.exe');
+  helperPath = path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), app.isPackaged ? 'native' : 'native-bin', isMac ? 'paste-helper' : 'paste-helper.exe');
   helper = new NativeBridge(helperPath, process.pid);
   await captureTarget();
   win = new BrowserWindow({
@@ -170,8 +175,8 @@ async function start() {
     if (isMac && !systemPreferences.isTrustedAccessibilityClient(false)) return { error: 'Copied. Automatic paste needs Accessibility access. Enable it from the menu bar icon, or paste with ⌘V.' };
     busy = true;
     const destination = target;
-    win.hide();
-    try { await helper.request('paste', destination); selectedText = ''; return { message: `Pasted ${output}.` }; }
+    if (isMac) win.hide();
+    try { await editorAction('paste', destination); if (!isMac) win.hide(); selectedText = ''; return { message: `Pasted ${output}.` }; }
     catch (e) {
       win.show(); win.focus();
       return { error: `${e.message} Command copied; paste manually.` };
