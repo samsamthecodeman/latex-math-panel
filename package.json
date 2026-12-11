@@ -1,0 +1,34 @@
+{
+  "name": "latex-math-panel",
+  "version": "1.0.0",
+  "description": "A small searchable LaTeX symbol picker for Logitech Actions Ring.",
+  "private": true,
+  "main": "app/main.cjs",
+  "author": "samsamthecodeman",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build:native": "node scripts/build-native.cjs",
+    "test": "node --test test/*.test.cjs",
+    "pack": "npm run build:native && electron-builder --dir",
+    "dist:win": "npm run build:native && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run build:native && electron-builder --mac dmg --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.samsamthecodeman.latexmathpanel",
+    "productName": "LaTeX Math Panel",
+    "artifactName": "LaTeX-Math-Panel-${version}-${os}-${arch}.${ext}",
+    "asar": true,
+    "directories": { "output": "dist" },
+    "files": ["app/**/*", "package.json", "symbols.tsv"],
+    "extraResources": [{ "from": "native-bin", "to": "native", "filter": ["**/*"] }],
+    "win": { "target": ["nsis"], "icon": "app/icon.png", "signAndEditExecutable": false },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true },
+    "mac": { "target": ["dmg"], "icon": "app/icon.png", "category": "public.app-category.productivity", "identity": null, "hardenedRuntime": false },
+    "dmg": { "sign": false }
+  }
+}

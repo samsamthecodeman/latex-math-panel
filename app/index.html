@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>LaTeX Math Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div><p class="eyebrow">YOUR MATH, ONE CLICK AWAY</p><h1>LaTeX Math Panel</h1></div><span class="badge">π</span></header>
+  <main>
+    <label class="search-label" for="search">Find a symbol or function</label>
+    <input id="search" type="search" placeholder="Search theta, fraction, sin…" autocomplete="off" spellcheck="false" autofocus>
+    <div id="symbols" class="symbols" aria-label="LaTeX symbols"></div>
+    <p id="empty" hidden>No matches. Try a name or LaTeX command.</p>
+  </main>
+  <footer>
+    <label class="paste"><input id="auto-paste" type="checkbox" checked> Paste into previous app automatically</label>
+    <p id="status" role="status" aria-live="polite">Loading your symbols…</p>
+    <div class="updates-row"><label class="paste"><input id="check-updates" type="checkbox"> Check online for updates</label><button id="update-access" class="text-button">GitHub access…</button></div>
+    <p id="update-status" role="status" aria-live="polite">Online update checks are off.</p>
+    <div id="update-actions" hidden><button id="check-now" class="text-button">Check now</button><button id="open-release" class="text-button">Open releases</button></div>
+    <div class="hint"><span id="shortcut"></span><span>Esc to hide · Tray menu to customize</span></div>
+  </footer>
+  <dialog id="access-dialog">
+    <h2>Private repository access</h2>
+    <p>Update checks need a GitHub token with read access to <strong>samsamthecodeman/latex-math-panel</strong>.</p>
+    <p>Use a fine-grained token with this repository selected and <strong>Contents: Read-only</strong>. Your GitHub account must already have access. The token is encrypted on this computer and sent only to GitHub.</p>
+    <label for="github-token">GitHub token</label><input id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a token to save or replace it">
+    <p id="access-status" role="status"></p>
+    <div class="dialog-actions"><button id="clear-token">Remove saved token</button><button id="cancel-token">Cancel</button><button id="save-token">Save access</button></div>
+  </dialog>
+  <script src="renderer.js"></script>
+</body>
+</html>

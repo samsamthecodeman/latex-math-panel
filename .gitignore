@@ -1,0 +1,7 @@
+node_modules/
+dist/
+native-bin/
+*.exe
+*.log
+.DS_Store
+.env*

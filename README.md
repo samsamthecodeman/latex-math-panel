@@ -1,0 +1,66 @@
+# LaTeX Math Panel
+
+A small desktop panel for your common LaTeX commands. Open it from Logitech Actions Ring, search or click a symbol, and paste into your previous app.
+
+Includes **π**, theta, exponents, fractions, roots, integrals, sums, the six trigonometric functions, and their inverses. Commands insert as plain LaTeX; use your editor's math mode to render them. Empty braces are placeholders you fill after insertion.
+
+## Install
+
+Download an installer from this repository's **Releases** page while signed into an account with access to the private repository.
+
+- **Windows:** run the Windows `.exe` installer. It installs for your user and creates Start menu and desktop shortcuts. Uninstall through Windows Settings → Apps.
+- **macOS (Intel and Apple Silicon):** open the universal `.dmg` and drag LaTeX Math Panel into Applications.
+
+Installers are currently **unsigned**, and the Mac app is not notarized. Windows and macOS can warn or block opening it. A signed, notarized distribution requires the owner's developer certificates. Automatic paste on macOS requires permission under **System Settings → Privacy & Security → Accessibility**. The menu bar icon has an **Enable automatic paste** item to request access; restart afterward. Copy-only mode works without Accessibility access.
+
+## Actions Ring
+
+1. Launch LaTeX Math Panel.
+2. In **Logi Options+ → Actions Ring → Layout → Customize Ring**, add a **Keyboard Shortcut** action.
+3. Assign **Ctrl + Alt + M** on Windows or **Command + Option + M** on macOS.
+4. Name the bubble **LaTeX Math**, and add it to your editor's Actions Ring profile.
+5. With your editor focused, select that bubble, then choose a symbol.
+
+Escape or the window's close button hides the panel. Its tray/menu bar icon opens it again or quits the app. The app must be running for the shortcut to work. **Start at login** is optional and off by default. The old Windows-only panel uses the same shortcut: quit that old app from its tray menu before using this version.
+
+## Customize
+
+Use **Edit symbols** from the tray/menu bar icon, save the file, then choose **Reload symbols**. Each line has three tab-separated columns: `Name`, `Preview`, `LaTeX`. Use literal backslashes, for example `Pi<TAB>π<TAB>\pi` (replace `<TAB>` with a tab). The preview is a label, not rendered LaTeX.
+
+Your custom file and preferences are stored in the standard application-data folder and preserved across upgrades:
+
+- Windows: `%APPDATA%/latex-math-panel/`
+- macOS: `~/Library/Application Support/latex-math-panel/`
+
+Automatic paste replaces your clipboard with the chosen command, returns focus to the previous app, checks that focus still belongs there, and sends the system paste shortcut. Disable the checkbox to copy instead. Pasting into an app running as administrator on Windows may require manual paste. Use a text field in your editor; the panel does not determine whether the active application accepts LaTeX.
+
+## Optional update checks
+
+**Check online for updates** is off by default. When enabled and configured, it checks the latest stable GitHub release on startup, when enabled, when you choose **Check now**, and every 12 hours while running. It reports new versions and opens the release page for manual download; it does not install updates automatically.
+
+Because this repository is private, click **GitHub access…** and supply a fine-grained GitHub token with this repository selected and **Contents: Read-only** permission. The token's account must already have access to the repository. The app encrypts the token with the operating system credential protection and sends it only to `api.github.com`. No token is bundled in the source or installers. Use **Remove saved token** to delete the saved credential. Disabling the checkbox stops future requests and cancels any check in progress.
+
+The symbol picker works offline with no account or token. With update checks disabled, the app makes no network requests.
+
+## Development
+
+Requires Node.js 22+ and npm. Build on the platform you are targeting.
+
+```sh
+npm ci
+npm test
+npm run build:native
+npm start
+```
+
+Windows native helper builds with the .NET Framework compiler included with Windows PowerShell 5.1. macOS builds require Xcode command line tools (`swiftc`, `lipo`, and `codesign`); the helper and app are built universal for Intel and Apple Silicon. The Mac helper uses Accessibility APIs for automatic paste.
+
+```sh
+npm run dist:win
+# On macOS:
+npm run dist:mac
+```
+
+The GitHub Actions workflow builds both installers on their native platforms. Push a version tag such as `v1.0.0` to attach them to a GitHub release. A manual workflow run builds downloadable artifacts without creating a release. macOS builds are compiled on a Mac runner; they require a real Mac for end-to-end permission, focus, and paste testing.
+
+`MathPanel.cs`, `build.ps1`, and `README.txt` preserve the original Windows-only prototype. The installers use the cross-platform app in `app/` with platform helpers in `native/`.

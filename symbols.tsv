@@ -1,0 +1,27 @@
+Name	Preview	LaTeX
+Exponent	 xⁿ	^{}
+Square	 x²	^{2}
+Subscript	 xₙ	_{}
+Fraction	 a/b	\frac{}{}
+Theta	 θ	\theta
+Capital theta	 Θ	\Theta
+Pi	 π	\pi
+Square root	 √x	\sqrt{}
+Nth root	 ⁿ√x	\sqrt[n]{}
+Integral	 ∫	\int
+Definite integral	 ∫ₐᵇ	\int_{a}^{b}
+Double integral	 ∬	\iint
+Summation	 ∑	\sum
+Summation with limits	 ∑ᵢ₌₁ⁿ	\sum_{i=1}^{n}
+Sine	 sin	\sin
+Cosine	 cos	\cos
+Tangent	 tan	\tan
+Cotangent	 cot	\cot
+Secant	 sec	\sec
+Cosecant	 csc	\csc
+Inverse sine (arcsin)	 sin⁻¹	\arcsin
+Inverse cosine (arccos)	 cos⁻¹	\arccos
+Inverse tangent (arctan)	 tan⁻¹	\arctan
+Inverse cotangent (arccot)	 cot⁻¹	\cot^{-1}
+Inverse secant (arcsec)	 sec⁻¹	\sec^{-1}
+Inverse cosecant (arccsc)	 csc⁻¹	\csc^{-1}
