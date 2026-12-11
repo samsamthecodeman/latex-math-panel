@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('mathPanel', {
   choose: id => ipcRenderer.invoke('choose', id),
   setPaste: value => ipcRenderer.invoke('set-paste', value),
   setShortcut: value => ipcRenderer.invoke('set-shortcut', value),
+  setSelectionMode: value => ipcRenderer.invoke('set-selection-mode', value),
   hide: () => ipcRenderer.invoke('hide'),
   setUpdateChecks: value => ipcRenderer.invoke('set-update-checks', value),
   checkUpdates: () => ipcRenderer.invoke('check-updates'),

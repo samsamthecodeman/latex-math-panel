@@ -11,6 +11,7 @@ class WindowsPasteHelper {
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
   static int owner;
   static readonly JavaScriptSerializer json = new JavaScriptSerializer();
   static object Capture() {
@@ -22,7 +23,7 @@ class WindowsPasteHelper {
     catch { return null; }
     return new { hwnd = h.ToInt64().ToString(), pid = pid };
   }
-  static void Paste(Dictionary<string, object> target) {
+  static IntPtr FocusTarget(Dictionary<string, object> target) {
     IntPtr h = new IntPtr(Int64.Parse((string)target["hwnd"]));
     uint expected = Convert.ToUInt32(target["pid"]), actual;
     GetWindowThreadProcessId(h, out actual);
@@ -30,6 +31,24 @@ class WindowsPasteHelper {
     if (!SetForegroundWindow(h)) throw new Exception("Windows could not focus the previous editor.");
     Thread.Sleep(180);
     if (GetForegroundWindow() != h) throw new Exception("Focus changed before pasting.");
+    return h;
+  }
+  static object Selection(Dictionary<string, object> target) {
+    var h = FocusTarget(target);
+    uint sequence = GetClipboardSequenceNumber();
+    SendKeys.SendWait("^c");
+    for (int i=0; i<20; i++) {
+      Thread.Sleep(40);
+      if (GetForegroundWindow() != h) throw new Exception("Focus changed while capturing highlighted text.");
+      if (GetClipboardSequenceNumber() != sequence) {
+        try { if (Clipboard.ContainsText()) { string text = Clipboard.GetText(); if (text.Length > 20000) throw new Exception("Highlight a shorter expression (under 20,000 characters)."); return text; } } catch (System.Runtime.InteropServices.ExternalException) { continue; }
+        return "";
+      }
+    }
+    return "";
+  }
+  static void Paste(Dictionary<string, object> target) {
+    FocusTarget(target);
     SendKeys.SendWait("^v");
   }
   [STAThread] static void Main(string[] args) {
@@ -43,6 +62,7 @@ class WindowsPasteHelper {
         var action = (string)request["action"];
         object result;
         if (action == "capture") result = Capture();
+        else if (action == "selection") result = Selection((Dictionary<string, object>)request["target"]);
         else if (action == "paste") { Paste((Dictionary<string, object>)request["target"]); result = true; }
         else throw new Exception("Unknown helper action.");
         Console.WriteLine(json.Serialize(new { id = id, result = result }));

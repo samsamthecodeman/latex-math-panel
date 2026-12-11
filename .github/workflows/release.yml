@@ -53,5 +53,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          sha256sum installers/* > installers/SHA256SUMS.txt
-          gh release create "$RELEASE_TAG" installers/* --title "LaTeX Math Panel $RELEASE_TAG" --notes "Windows installer and universal macOS DMG. Includes pi, theta, exponents, fractions, roots, integrals, sums, trig functions, inverses, and an optional online update checkbox. Private-repository update checks require a read-only GitHub token stored with OS encryption. Installers have no trusted publisher certificate; the Mac app is ad-hoc signed and not notarized. macOS automatic paste requires Accessibility access."
+          (cd installers && sha256sum * > SHA256SUMS.txt)
+          gh release create "$RELEASE_TAG" installers/* --title "LaTeX Math Panel $RELEASE_TAG" --notes "Windows installer and universal macOS DMG. Includes pi, theta, exponents, fractions, roots, integrals, sums, trig functions and inverses, an optional online update checkbox, a configurable keyboard shortcut, and Apply to highlighted text. For example, select x and choose Square to produce x^2, or select 1/2 and choose Fraction to produce LaTeX fraction syntax. Private-repository update checks require a read-only GitHub token stored with OS encryption. Installers have no trusted publisher certificate; the Mac app is ad-hoc signed and not notarized. macOS automatic paste and selection capture require Accessibility access."

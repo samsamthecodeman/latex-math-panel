@@ -27,6 +27,21 @@ To change the key combination, click **Change shortcut… → Record**, press th
 
 ## Customize
 
+### Apply functions to highlighted text
+
+Enable **Apply to highlighted text**, highlight an expression in your editor, then open the panel using its shortcut or Actions Ring. The panel copies the selection and shows a preview. Choosing a function replaces the original highlight when automatic paste is enabled:
+
+- `x` + **Square** → `x^2`
+- `1/2` + **Fraction** → `\frac{1}{2}`
+- `x+1` + **Square root** → `\sqrt{x+1}`
+- `x` + **Sine** → `\sin\left(x\right)`
+
+Compound bases are grouped before squaring. Fractions split at one slash outside brackets; a selection without a slash fills the numerator and leaves the denominator empty. More than one slash outside brackets is rejected as ambiguous. Math delimiters such as `$...$` are preserved. Integrals and sums prepend their command to the selected expression without inventing a differential or variable. Plain symbol buttons such as pi insert their usual command.
+
+This mode is off by default and uses the editor's Copy shortcut to read the highlight; the clipboard changes to the selected text when opening the panel, then to the final command when you choose a function. Only enable it when you have highlighted an expression: some code editors copy the whole current line when there is no selection. Check the preview before choosing a function. On macOS, capturing a highlight also requires Accessibility access. If no selection is captured, applying a function is blocked rather than using old clipboard text. With automatic paste off, the transformed result is copied for manual pasting.
+
+### Edit the symbol list
+
 Use **Edit symbols** from the tray/menu bar icon, save the file, then choose **Reload symbols**. Each line has three tab-separated columns: `Name`, `Preview`, `LaTeX`. Use literal backslashes, for example `Pi<TAB>π<TAB>\pi` (replace `<TAB>` with a tab). The preview is a label, not rendered LaTeX.
 
 Your custom file and preferences are stored in the standard application-data folder and preserved across upgrades:

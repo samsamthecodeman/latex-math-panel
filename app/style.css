@@ -18,6 +18,8 @@ input:focus-visible, button:focus-visible { outline: 3px solid #7c9ee9; outline-
 .latex { font: 11px Consolas, Menlo, monospace; color: #69758a; overflow-wrap: anywhere; text-align: center; }
 footer { padding: 15px 24px 16px; border-top: 1px solid #e0e5ef; flex-shrink: 0; }
 .paste { font-size: 12px; display: flex; align-items: center; gap: 7px; }
+.selection-toggle { margin-top: 7px; }
+#selection-preview { font: 11px Consolas, Menlo, monospace; color: #315ca4; margin: 7px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 input[type=checkbox] { accent-color: #2f63c5; }
 #status { font-size: 12px; color: #596b87; margin: 10px 0 12px; min-height: 16px; }
 #status.error { color: #a43232; }

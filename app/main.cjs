@@ -5,13 +5,15 @@ const { loadSymbols } = require('./symbols.cjs');
 const { NativeBridge } = require('./native.cjs');
 const { checkForUpdates, releasePage } = require('./updates.cjs');
 const { normalizeShortcut, shortcutLabel } = require('./shortcuts.cjs');
+const { applyFunction } = require('./transform.cjs');
 
 const isMac = process.platform === 'darwin';
 const defaultHotkey = isMac ? 'Command+Alt+M' : 'Control+Alt+M';
 let hotkey = defaultHotkey;
 let win, tray, helper, symbolFile, settingsFile, symbols = [], target = null;
 let quitting = false, opening = false, busy = false, tracking = false, pollTimer;
-let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '', hotkey:defaultHotkey };
+let settings = { autoPaste: true, launchAtLogin: false, checkUpdates: false, githubTokenEncrypted: '', hotkey:defaultHotkey, applySelection:false };
+let selectedText = '';
 let shortcutReady = false;
 let updateState = { status:'off', message:'Online update checks are off.' }, updateTimer, updateAbort, updateSequence = 0;
 const single = app.requestSingleInstanceLock();
@@ -61,6 +63,11 @@ async function showPanel(message = '') {
       // Wait for any pending capture before showing, so the helper sees the editor.
       if (tracking) await new Promise(resolve => setTimeout(resolve, 60));
       await captureTarget();
+      selectedText = '';
+      if (settings.applySelection && target) {
+        try { selectedText = await helper.request('selection', target); }
+        catch (error) { message = error.message; }
+      }
       const point = screen.getCursorScreenPoint();
       const area = screen.getDisplayNearestPoint(point).workArea;
       const [width, height] = win.getSize();
@@ -68,7 +75,7 @@ async function showPanel(message = '') {
         Math.max(area.y, Math.min(point.y - 60, area.y + area.height - height)) | 0);
     }
     win.show(); win.focus();
-    win.webContents.send('panel-open', message);
+    win.webContents.send('panel-open', { message, selection:selectedText });
   } finally { opening = false; }
 }
 
@@ -122,7 +129,8 @@ async function start() {
     { label: app.name, submenu: [{ role: 'about' }, { role: 'hide' }, { role: 'quit' }] },
     { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] }
   ]) : null);
-  ipcMain.handle('get-state', event => { guard(event); return { symbols, autoPaste: settings.autoPaste, shortcutReady, hotkey:shortcutLabel(hotkey), accelerator:hotkey, defaultAccelerator:defaultHotkey, isMac, checkUpdates:settings.checkUpdates, hasUpdateToken:Boolean(settings.githubTokenEncrypted), updateState }; });
+  ipcMain.handle('get-state', event => { guard(event); return { symbols, autoPaste: settings.autoPaste, shortcutReady, hotkey:shortcutLabel(hotkey), accelerator:hotkey, defaultAccelerator:defaultHotkey, isMac, checkUpdates:settings.checkUpdates, hasUpdateToken:Boolean(settings.githubTokenEncrypted), updateState, applySelection:settings.applySelection, selection:selectedText }; });
+  ipcMain.handle('set-selection-mode', (event, value) => { guard(event); settings.applySelection = value === true; selectedText = ''; saveSettings(); });
   ipcMain.handle('set-shortcut', (event, value) => {
     guard(event);
     const candidate = normalizeShortcut(value);
@@ -151,14 +159,17 @@ async function start() {
     if (busy) return { error: 'Please wait for the previous paste.' };
     const item = symbols.find(symbol => symbol.id === id);
     if (!item) throw new Error('Unknown symbol.');
-    clipboard.writeText(item.latex);
-    if (!settings.autoPaste) return { message: `Copied ${item.latex}.` };
+    let output;
+    try { output = settings.applySelection ? applyFunction(item.latex, selectedText) : item.latex; }
+    catch (error) { return { error:error.message }; }
+    clipboard.writeText(output);
+    if (!settings.autoPaste) return { message: `Copied ${output}.` };
     if (!target) return { error: 'Copied. Focus your editor, reopen the panel with the shortcut, and try again.' };
     if (isMac && !systemPreferences.isTrustedAccessibilityClient(false)) return { error: 'Copied. Automatic paste needs Accessibility access. Enable it from the menu bar icon, or paste with ⌘V.' };
     busy = true;
     const destination = target;
     win.hide();
-    try { await helper.request('paste', destination); return { message: `Pasted ${item.latex}.` }; }
+    try { await helper.request('paste', destination); selectedText = ''; return { message: `Pasted ${output}.` }; }
     catch (e) {
       win.show(); win.focus();
       return { error: `${e.message} Command copied; paste manually.` };
