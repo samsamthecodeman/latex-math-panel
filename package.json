@@ -1,6 +1,6 @@
 {
   "name": "latex-math-panel",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A small searchable LaTeX symbol picker for Logitech Actions Ring.",
   "private": true,
   "main": "app/main.cjs",
@@ -28,7 +28,7 @@
     "extraResources": [{ "from": "native-bin", "to": "native", "filter": ["**/*"] }],
     "win": { "target": ["nsis"], "icon": "app/icon.png", "signExecutable": false },
     "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true },
-    "mac": { "target": ["dmg"], "icon": "app/icon.png", "category": "public.app-category.productivity", "identity": null, "hardenedRuntime": false },
+    "mac": { "target": ["dmg"], "icon": "app/icon.png", "category": "public.app-category.productivity", "identity": "-", "hardenedRuntime": false },
     "dmg": { "sign": false }
   }
 }

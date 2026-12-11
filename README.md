@@ -11,7 +11,7 @@ Download an installer from this repository's **Releases** page while signed into
 - **Windows:** run the Windows `.exe` installer. It installs for your user and creates Start menu and desktop shortcuts. Uninstall through Windows Settings → Apps.
 - **macOS (Intel and Apple Silicon):** open the universal `.dmg` and drag LaTeX Math Panel into Applications.
 
-Installers are currently **unsigned**, and the Mac app is not notarized. Windows and macOS can warn or block opening it. A signed, notarized distribution requires the owner's developer certificates. Automatic paste on macOS requires permission under **System Settings → Privacy & Security → Accessibility**. The menu bar icon has an **Enable automatic paste** item to request access; restart afterward. Copy-only mode works without Accessibility access.
+Installers currently have **no trusted publisher certificate**, and the Mac app is not notarized. It has an ad-hoc signature for Apple Silicon compatibility. Windows and macOS can warn or block opening it. A signed, notarized distribution requires the owner's developer certificates. Automatic paste on macOS requires permission under **System Settings → Privacy & Security → Accessibility**. The menu bar icon has an **Enable automatic paste** item to request access; restart afterward. Copy-only mode works without Accessibility access.
 
 ## Actions Ring
 
